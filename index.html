@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MAZORA – The Labyrinth Escape</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="vignette-overlay" class="vignette"></div>
+      <div id="sprint-overlay" class="sprint-vignette"></div>
+      <div id="horror-overlay" class="horror-vignette"></div>
+      <div id="damage-flash" class="damage-flash"></div>
+
+      <!-- Loading Screen -->
+      <div id="loading-screen" class="overlay-screen active">
+        <div class="panel loading-panel">
+          <div class="brand-badge">3D LABYRINTH EXPERIENCE</div>
+          <h1 class="game-title">MAZORA</h1>
+          <p class="game-subtitle">THE LABYRINTH ESCAPE</p>
+          <div class="progress-track">
+            <div id="loading-bar" class="progress-fill"></div>
+          </div>
+          <p id="loading-status" class="loading-status">Loading labyrinth geometry...</p>
+        </div>
+      </div>
+
+      <!-- Title / Level Select Screen -->
+      <div id="title-screen" class="overlay-screen">
+        <div class="panel title-panel">
+          <div class="brand-badge">3 TRIALS · EXPLORE · ESCAPE</div>
+          <h1 class="game-title">MAZORA</h1>
+          <p class="game-subtitle">THE LABYRINTH ESCAPE</p>
+
+          <div id="level-selector" class="level-selector"></div>
+          <p id="level-desc" class="title-lore"></p>
+
+          <div class="button-row">
+            <button id="btn-start" class="btn btn-primary">
+              <span>Enter Level 1</span>
+            </button>
+            <button id="btn-controls-toggle" class="btn btn-secondary">
+              <span>Controls</span>
+            </button>
+          </div>
+
+          <div id="title-controls-box" class="controls-grid collapsed">
+            <div class="control-item"><kbd>W / S</kbd><span>Run Forward / Back</span></div>
+            <div class="control-item"><kbd>A / D</kbd><span>Turn Hero + Camera</span></div>
+            <div class="control-item"><kbd>Mouse</kbd><span>Orbit Camera</span></div>
+            <div class="control-item"><kbd>Space / Shift</kbd><span>Fast Sprint</span></div>
+            <div class="control-item"><kbd>M</kbd><span>Toggle Map</span></div>
+            <div class="control-item"><kbd>R</kbd><span>Checkpoint Respawn</span></div>
+            <div class="control-item"><kbd>F</kbd><span>Fullscreen</span></div>
+            <div class="control-item"><kbd>Esc</kbd><span>Pause Menu</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-Game HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-top-left">
+          <div class="hud-card timer-card">
+            <div id="hud-level-badge" class="hud-level-pill">LVL 1 · STANDARD</div>
+            <div id="hud-timer" class="hud-timer mono">00:00.00</div>
+            <div id="hud-best" class="hud-sublabel mono">BEST: --:--.--</div>
+          </div>
+
+          <div class="hud-card checkpoint-card">
+            <div id="hud-obj-label" class="hud-label">CHECKPOINTS</div>
+            <div class="checkpoint-pips" id="hud-obj-pips"></div>
+            <div id="hud-obj-text" class="hud-sublabel">0 / 3 LIT</div>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <div class="hud-actions">
+            <button id="btn-hud-map" class="icon-btn" title="Toggle Map (M)">MAP</button>
+            <button id="btn-hud-audio" class="icon-btn" title="Toggle Audio">SOUND ON</button>
+            <button id="btn-hud-fullscreen" class="icon-btn" title="Fullscreen (F)">FULL</button>
+            <button id="btn-hud-pause" class="icon-btn" title="Pause (Esc)">PAUSE</button>
+          </div>
+          <div id="minimap-wrap" class="minimap-wrap">
+            <canvas id="minimap-canvas" width="174" height="174"></canvas>
+            <div class="minimap-label">EXPLORED MAP</div>
+          </div>
+        </div>
+
+        <div id="pointer-prompt" class="pointer-prompt hidden">
+          Click anywhere to lock mouse &amp; look around
+        </div>
+
+        <div id="toast-container" class="toast-container"></div>
+
+        <div class="hud-bottom-left">
+          <div class="hud-card stamina-card">
+            <div class="stamina-header">
+              <span class="hud-label">STAMINA</span>
+              <span id="hud-gait" class="gait-badge">IDLE</span>
+            </div>
+            <div class="stamina-track">
+              <div id="hud-stamina-bar" class="stamina-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-bottom-center">
+          <div class="key-legend">
+            <span><kbd>W/S</kbd> Run/Back</span>
+            <span><kbd>A/D</kbd> Turn + Cam</span>
+            <span><kbd>Space / Shift</kbd> Sprint</span>
+            <span><kbd>Mouse</kbd> Camera</span>
+            <span><kbd>R</kbd> Checkpoint</span>
+            <span><kbd>M</kbd> Map</span>
+            <span><kbd>Esc</kbd> Pause</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Menu -->
+      <div id="pause-screen" class="overlay-screen">
+        <div class="panel menu-panel">
+          <div id="pause-level-badge" class="brand-badge">LEVEL 1 PAUSED</div>
+          <h2 class="menu-title">Labyrinth Suspended</h2>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="slider-music">Music Volume</label>
+              <input id="slider-music" type="range" min="0" max="100" value="65" />
+            </div>
+            <div class="setting-row">
+              <label for="slider-sfx">SFX &amp; Ambience</label>
+              <input id="slider-sfx" type="range" min="0" max="100" value="80" />
+            </div>
+            <div class="setting-row">
+              <label for="slider-sens">Mouse Sensitivity</label>
+              <input id="slider-sens" type="range" min="30" max="200" value="100" />
+            </div>
+            <div class="setting-row">
+              <label for="toggle-shadows">Dynamic Shadows</label>
+              <input id="toggle-shadows" type="checkbox" checked />
+            </div>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-resume" class="btn btn-primary">Resume Escape</button>
+            <button id="btn-respawn" class="btn btn-secondary">Respawn at Last Checkpoint</button>
+            <button id="btn-restart" class="btn btn-secondary">Restart Current Level</button>
+            <button id="btn-pause-menu" class="btn btn-ghost">Change Level / Main Menu</button>
+            <button id="btn-fullscreen-pause" class="btn btn-ghost">Toggle Fullscreen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Screen -->
+      <div id="victory-screen" class="overlay-screen">
+        <div class="panel victory-panel">
+          <div id="victory-record-badge" class="brand-badge gold hidden">NEW PERSONAL BEST</div>
+          <h2 id="victory-title" class="victory-title">LEVEL ESCAPED</h2>
+          <p id="victory-subtitle" class="victory-subtitle">You escaped through the Exit Gate.</p>
+
+          <div class="victory-stats">
+            <div class="v-stat">
+              <span class="v-label">FINAL TIME</span>
+              <span id="victory-time" class="v-value mono">00:00.00</span>
+            </div>
+            <div class="v-stat">
+              <span id="victory-obj-label" class="v-label">CHECKPOINTS</span>
+              <span id="victory-checkpoints" class="v-value mono">0 / 3</span>
+            </div>
+            <div class="v-stat">
+              <span class="v-label">DISTANCE</span>
+              <span id="victory-distance" class="v-value mono">0 m</span>
+            </div>
+          </div>
+
+          <div id="victory-stars" class="victory-stars">★★★</div>
+
+          <div class="button-row">
+            <button id="btn-next-level" class="btn btn-primary">Next Level →</button>
+            <button id="btn-play-again" class="btn btn-secondary">Replay Level</button>
+            <button id="btn-victory-menu" class="btn btn-ghost">Level Select</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
